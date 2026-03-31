@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iBig - Кейс: Скупка и продажа Б/У iPhone</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700;900&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: #2a2a3a;
+    --text: #e8e8f0;
+    --text-dim: #8888a0;
+    --accent: #00d4aa;
+    --accent-dim: rgba(0,212,170,0.12);
+    --accent-glow: rgba(0,212,170,0.3);
+    --warn: #ff6b4a;
+    --warn-dim: rgba(255,107,74,0.12);
+    --blue: #4a9eff;
+    --blue-dim: rgba(74,158,255,0.12);
+    --purple: #a06bff;
+    --purple-dim: rgba(160,107,255,0.12);
+    --yellow: #ffc44a;
+    --yellow-dim: rgba(255,196,74,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Onest', sans-serif;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  .hero {
+    padding: 60px 24px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 400px;
+    background: radial-gradient(ellipse, var(--accent-glow) 0%, transparent 70%);
+    pointer-events: none;
+    opacity: 0.4;
+  }
+
+  .hero h1 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 900;
+    letter-spacing: -1px;
+    margin-bottom: 12px;
+    position: relative;
+  }
+
+  .hero h1 span {
+    background: linear-gradient(135deg, var(--accent), var(--blue));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero .subtitle {
+    color: var(--text-dim);
+    font-size: 16px;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  .container {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 0 20px 80px;
+  }
+
+  /* Section blocks */
+  .section {
+    margin-bottom: 24px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+
+  .section:hover {
+    border-color: var(--accent);
+  }
+
+  .section-header {
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: background 0.2s;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: rgba(0,212,170,0.15);
+  }
+
+  .section-header:hover,
+  .section-header:active {
+    background: var(--surface2);
+  }
+
+  .section-num {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 900;
+    font-size: 22px;
+    color: var(--accent);
+    min-width: 36px;
+  }
+
+  .section-title {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    flex: 1;
+  }
+
+  .section-arrow {
+    font-size: 20px;
+    color: var(--text-dim);
+    transition: transform 0.3s;
+  }
+
+  .section.open .section-arrow {
+    transform: rotate(180deg);
+  }
+
+  .section-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s ease;
+  }
+
+  .section.open .section-body {
+    max-height: 5000px;
+  }
+
+  .section-content {
+    padding: 0 24px 24px;
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+  }
+
+  /* Cards inside sections */
+  .card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+  }
+
+  .card:last-child { margin-bottom: 0; }
+
+  .card-label {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 6px;
+  }
+
+  .card-label.green { background: var(--accent-dim); color: var(--accent); }
+  .card-label.red { background: var(--warn-dim); color: var(--warn); }
+  .card-label.blue { background: var(--blue-dim); color: var(--blue); }
+  .card-label.purple { background: var(--purple-dim); color: var(--purple); }
+  .card-label.yellow { background: var(--yellow-dim); color: var(--yellow); }
+
+  .card h4 {
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 6px;
+  }
+
+  .card p, .card li {
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.65;
+  }
+
+  .card ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .card ul li {
+    padding: 4px 0 4px 20px;
+    position: relative;
+  }
+
+  .card ul li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+  }
+
+  /* Highlight box */
+  .highlight {
+    background: var(--accent-dim);
+    border: 1px solid rgba(0,212,170,0.25);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin: 12px 0;
+  }
+
+  .highlight.warn {
+    background: var(--warn-dim);
+    border-color: rgba(255,107,74,0.25);
+  }
+
+  .highlight p {
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .highlight strong {
+    color: var(--accent);
+  }
+
+  .highlight.warn strong {
+    color: var(--warn);
+  }
+
+  /* Price table */
+  .price-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 14px;
+  }
+
+  .price-table th {
+    text-align: left;
+    padding: 10px 14px;
+    background: var(--surface2);
+    font-family: 'Unbounded', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-dim);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .price-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+
+  .price-table tr:last-child td { border-bottom: none; }
+
+  .price-table .model { color: var(--text); font-weight: 600; }
+  .price-table .profit { color: var(--accent); font-weight: 700; }
+
+  /* Checklist */
+  .checklist {
+    list-style: none;
+    padding: 0;
+  }
+
+  .checklist li {
+    padding: 10px 0 10px 34px;
+    position: relative;
+    font-size: 14px;
+    color: var(--text-dim);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: rgba(0,212,170,0.15);
+    cursor: pointer;
+  }
+
+  .checklist li::before {
+    content: '☐';
+    position: absolute;
+    left: 0;
+    font-size: 16px;
+    color: var(--accent);
+    cursor: pointer;
+  }
+
+  .checklist li.done::before {
+    content: '☑';
+  }
+
+  .checklist li.done {
+    text-decoration: line-through;
+    opacity: 0.5;
+  }
+
+  /* Script block */
+  .script-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin: 10px 0;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text);
+    font-style: italic;
+  }
+
+  .script-block .role {
+    font-style: normal;
+    font-weight: 700;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 4px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* Flow diagram */
+  .flow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin: 12px 0;
+  }
+
+  .flow-step {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .flow-arrow {
+    color: var(--accent);
+    font-size: 18px;
+  }
+
+  /* Section paragraph */
+  .section-content > p {
+    font-size: 14px;
+    color: var(--text-dim);
+    margin-bottom: 14px;
+  }
+
+  .section-content > h3 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 20px 0 10px;
+    color: var(--text);
+  }
+
+  .section-content > h3:first-child {
+    margin-top: 0;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-dim);
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 600px) {
+    .hero { padding: 40px 16px 28px; }
+    .hero h1 { font-size: 24px; }
+    .hero .subtitle { font-size: 14px; }
+
+    .container { padding: 0 12px 60px; }
+
+    .section { margin-bottom: 16px; border-radius: 12px; }
+    .section-header { padding: 16px 14px; gap: 10px; }
+    .section-num { font-size: 18px; min-width: 30px; }
+    .section-title { font-size: 13px; }
+    .section-arrow { font-size: 16px; }
+
+    .section-content { padding: 0 14px 16px; padding-top: 14px; }
+    .section-content > h3 { font-size: 13px; margin: 16px 0 8px; }
+    .section-content > p { font-size: 13px; }
+
+    .card { padding: 12px 14px; border-radius: 10px; margin-bottom: 10px; }
+    .card-label { font-size: 10px; padding: 2px 8px; }
+    .card h4 { font-size: 14px; }
+    .card p, .card li { font-size: 13px; }
+    .card ul li { padding: 3px 0 3px 18px; }
+
+    .highlight { padding: 12px 14px; border-radius: 10px; }
+    .highlight p { font-size: 13px; }
+
+    .flow { flex-direction: column; align-items: stretch; gap: 6px; }
+    .flow-arrow { transform: rotate(90deg); text-align: center; font-size: 14px; }
+    .flow-step { text-align: center; font-size: 12px; padding: 6px 12px; }
+
+    .price-table { font-size: 11px; }
+    .price-table th { padding: 8px 8px; font-size: 9px; }
+    .price-table td { padding: 8px 8px; }
+
+    .checklist li { font-size: 13px; padding: 8px 0 8px 28px; }
+
+    .script-block { padding: 12px 14px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>Скупка Б/У <span>iPhone</span></h1>
+  <p class="subtitle">Полный кейс для запуска направления скупки и перепродажи в сервисном центре iBig</p>
+</div>
+
+<div class="container">
+
+  <!-- SECTION 1 -->
+  <div class="section open" id="s1">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <span class="section-title">Модель работы и воронка</span>
+      <span class="section-arrow">▾</span>
+    </div>
+    <div class="section-body">
+      <div class="section-content">
+        <p>Главное преимущество сервиса перед перекупами - ты можешь скупать устройства с дефектами дешевле рынка, чинить их своими силами и продавать как рабочие. Маржа на таких аппаратах значительно выше.</p>
+
+        <h3>Воронка от скупки до продажи</h3>
+        <div class="flow">
+          <div class="flow-step">Скупка / Трейд-ин</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step">Диагностика</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step">Ремонт (если нужен)</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step">Предпродажная подготовка</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step">Публикация</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step">Продажа</div>
+        </div>
+
+        <div class="card">
+          <span class="card-label green">Три источника устройств</span>
+          <ul>
+            <li><strong>Скупка напрямую</strong> - объявления на Авито «Куплю iPhone», входящие обращения в сервис</li>
+            <li><strong>Трейд-ин</strong> - клиент сдает старый аппарат в зачет ремонта или покупки другого</li>
+            <li><strong>Невостребованные аппараты</strong> - устройства, которые клиенты не забрали после ремонта (по закону - через 6 месяцев после уведомления)</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="card-label blue">Два потока товара</span>
+          <ul>
+            <li><strong>Рабочие аппараты</strong> - скупаешь ниже рынка на 15-20%, делаешь предпродажную подготовку, продаешь по рынку. Маржа 3 000 - 7 000 р.</li>
+            <li><strong>Аппараты с дефектами</strong> - скупаешь дешево, ремонтируешь своими силами (себестоимость запчастей), продаешь как рабочие. Маржа 7 000 - 15 000+ р.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2 -->
+  <div class="section" id="s2">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <span class="section-title">Авито - настройка и продвижение</span>
+      <span class="section-arrow">▾</span>
+    </div>
+    <div class="section-body">
+      <div class="section-content">
+
+        <h3>Аккаунт</h3>
+        <div class="card">
+          <span class="card-label purple">Настройка профиля</span>
+          <ul>
+            <li>Создай отдельный профессиональный аккаунт (или раздел в существующем аккаунте iBig)</li>
+            <li>Название - «iBig | Б/У iPhone с гарантией» или подобное</li>
+            <li>Заполни описание: сервисный центр, проверка каждого аппарата, гарантия 30 дней</li>
+            <li>Подключи Авито Pro (от 3 000 р/мес) - аналитика, автообновление, приоритет в выдаче</li>
+            <li>Добавь логотип iBig как аватарку, город, контактный телефон</li>
+          </ul>
+        </div>
+
+        <h3>Как оформлять объявления о продаже</h3>
+        <div class="card">
+          <span class="card-label green">Формула заголовка</span>
+          <p><strong>iPhone [модель] [память] [цвет] | [состояние] | Гарантия</strong></p>
+          <p style="margin-top:6px;">Пример: «iPhone 13 Pro 256Gb графитовый | Отличное состояние | Гарантия 30 дней»</p>
+        </div>
+
+        <div class="card">
+          <span class="card-label green">Что писать в описании</span>
+          <ul>
+            <li>Состояние батареи (%) и экрана</li>
+            <li>Комплект (коробка, кабель, чехол)</li>
+            <li>Что проверено: Face ID, камеры, динамики, микрофоны, зарядка, NFC</li>
+            <li>«Проверен в сервисном центре iBig» - это преимущество</li>
+            <li>Гарантия 30 дней от сервиса</li>
+            <li>Возможность трейд-ин</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="card-label blue">Фото - 8-10 штук</span>
+          <ul>
+            <li>Фронтальная и задняя сторона на белом/сером фоне</li>
+            <li>Все углы крупно (показать отсутствие сколов)</li>
+            <li>Экран включен - рабочий стол</li>
+            <li>Скриншот «Об устройстве» (модель, память, версия iOS)</li>
+            <li>Скриншот здоровья батареи</li>
+            <li>Если есть дефекты - честно показать</li>
+          </ul>
+        </div>
+
+        <h3>Объявления о скупке</h3>
+        <div class="card">
+          <span class="card-label yellow">Объявление «Куплю»</span>
+          <p>Размести 3-5 объявлений «Куплю iPhone» в разных категориях:</p>
+          <ul>
+            <li>«Куплю iPhone 12/13/14/15 - быстрый расчет, выезд»</li>
+            <li>«Скупка iPhone любое состояние - сервисный центр iBig»</li>
+            <li>«Трейд-ин iPhone - сдай старый, получи скидку на ремонт»</li>
+          </ul>
+          <p style="margin-top:8px;">Поднимай объявления каждый день, используй «Xl-объявление» для топа (от 300 р.)</p>
+        </div>
+
+        <div class="highlight">
+          <p><strong>Лайфхак:</strong> Подключи пакет «Продвижение» на Авито (от ~2 500 р/мес). В него входит автоматическое поднятие и выделение цветом. Окупается с первой продажи.</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3 -->
+  <div class="section" id="s3">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <span class="section-title">Инструменты и программы</span>
+      <span class="section-arrow">▾</span>
+    </div>
+    <div class="section-body">
+      <div class="section-content">
+
+        <h3>Мониторинг цен и объявлений</h3>
+        <div class="card">
+          <span class="card-label purple">Парсеры и трекеры Авито</span>
+          <ul>
+            <li><strong>AvitoParser / AvitoBot</strong> - Telegram-боты, которые мониторят новые объявления по запросу «iPhone» в твоем городе. Присылают уведомления - ты первый связываешься с продавцом</li>
+            <li><strong>Кластер (klaster.io)</strong> - мониторинг объявлений, отслеживание цен, оповещения о новых лотах</li>
+            <li><strong>IFTTT / Make (ex-Integromat)</strong> - можно настроить автоматическое отслеживание RSS-ленты Авито по ключевым словам</li>
+            <li><strong>Ручной мониторинг</strong> - сохрани поисковые запросы в приложении Авито с уведомлениями: «iPhone 13», «iPhone 14 Pro» и т.д.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="card-label green">Оценка стоимости</span>
+          <ul>
+            <li><strong>iPrice / re:Store trade-in калькулятор</strong> - смотришь, за сколько скупают крупные игроки, это твой потолок скупочной цены</li>
+            <li><strong>Средняя цена Авито</strong> - фильтруй по модели + память + состояние, смотри последние проданные (по «Закрытые объявления»)</li>
+            <li><strong>Своя таблица цен</strong> - веди Google-таблицу с актуальными ценами скупки/продажи по каждой модели (обновляй раз в неделю)</li>
+          </ul>
+        </div>
+
+        <h3>Проверка устройств</h3>
+        <div class="card">
+          <span class="card-label blue">Обязательные сервисы</span>
+          <ul>
+            <li><strong>Проверка IMEI</strong> - imei.info или iphoneimei.info - блокировка, привязка к iCloud, страна продажи, гарантия</li>
+            <li><strong>3uTools</strong> (Windows) - полная диагностика: серийник, замены деталей, здоровье батареи, счетчик перезагрузок, подлинность экрана</li>
+            <li><strong>iMazing</strong> - альтернатива для Mac, похожий функционал</li>
+            <li><strong>TestM / Phone Check</strong> - автоматизированная проверка всех функций (камера, тач, динамики, датчики) при клиенте</li>
+            <li><strong>Apple GSX</strong> (если есть доступ через ASP) - максимально полная информация от Apple</li>
+          </ul>
+        </div>
+
+        <h3>Учет и CRM</h3>
+        <div class="card">
+          <span class="card-label yellow">Системы для учета скупки</span>
+          <ul>
+            <li><strong>Google Таблица</strong> - для старта хватит: дата скупки, модель, IMEI, цена покупки, расходы на ремонт, цена продажи, маржа</li>
+            <li><strong>HelloClient / РемОнлайн</strong> - если уже используешь для учета ремонтов, добавь раздел «Склад Б/У»</li>
+            <li><strong>1С или МойСклад</strong> - если масштабируешь до 50+ аппаратов в месяц</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4 -->
+  <div class="section" id="s4">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <span class="section-title">Ценообразование и маржа</span>
+      <span class="section-arrow">▾</span>
+    </div>
+    <div class="section-body">
+      <div class="section-content">
+
+        <p>Основное правило: скупочная цена = 70-80% от рыночной цены аппарата в текущем состоянии. Для аппаратов с дефектами - 40-60% от цены рабочего.</p>
+
+        <h3>Примерная таблица маржинальности (ориентир 2025-2026)</h3>
+        <table class="price-table">
+          <thead>
+            <tr>
+              <th>Модель</th>
+              <th>Скупка</th>
+              <th>Продажа</th>
+              <th>Маржа</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="model">iPhone 12 64Gb</td>
+              <td>18 000 - 20 000</td>
+              <td>24 000 - 27 000</td>
+              <td class="profit">5 000 - 7 000</td>
+            </tr>
+            <tr>
+              <td class="model">iPhone 13 128Gb</td>
+              <td>28 000 - 32 000</td>
+              <td>36 000 - 40 000</td>
+              <td class="profit">6 000 - 8 000</td>
+            </tr>
+            <tr>
+              <td class="model">iPhone 14 Pro 256Gb</td>
+              <td>45 000 - 50 000</td>
+              <td>55 000 - 62 000</td>
+              <td class="profit">8 000 - 12 000</td>
+            </tr>
+            <tr>
+              <td class="model">iPhone 15 128Gb</td>
+              <td>42 000 - 48 000</td>
+              <td>52 000 - 58 000</td>
+              <td class="profit">7 000 - 10 000</td>
+            </tr>
+            <tr>
+              <td class="model">С дефектом (после ремонта)</td>
+              <td>скупка -30..50%</td>
+              <td>как рабочий</td>
+              <td class="profit">10 000 - 20 000</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="highlight warn">
+          <p><strong>Важно:</strong> цены меняются каждую неделю. Обязательно сверяйся с текущим рынком Авито перед каждой скупкой. Не скупай «в стол» больше чем на 5-7 дней - устройства дешевеют.</p>
+        </div>
+
+        <div class="card">
+          <span class="card-label green">Формула быстрого расчета</span>
+          <p><strong>Скупочная цена = Цена продажи на Авито − Желаемая маржа − Стоимость ремонта − Расходы на продвижение (500-1000 р.)</strong></p>
+          <p style="margin-top:6px;">Минимальная маржа на рабочий аппарат - 3 000 р. Если меньше - не берешь.</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 5 -->
+  <div class="section" id="s5">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <span class="section-title">Чек-лист приемки устройства</span>
+      <span class="section-arrow">▾</span>
+    </div>
+    <div class="section-body">
+      <div class="section-content">
+
+        <p>Используй этот чек-лист при каждой скупке. Пропуск любого пункта - потенциальная потеря денег.</p>
+
+        <h3>Перед покупкой - обязательно</h3>
+        <ul class="checklist">
+          <li>Проверить IMEI на блокировку (imei.info)</li>
+          <li>Убедиться что выключен «Локатор» (Find My iPhone) и выполнен выход из iCloud</li>
+          <li>Проверить на запрет регистрационных действий / розыск (если есть подозрения)</li>
+          <li>3uTools / iMazing - проверка подлинности деталей (оригинал экран, батарея)</li>
+          <li>Состояние батареи - здоровье в %</li>
+          <li>Все кнопки: включение, громкость, переключатель звука</li>
+          <li>Face ID / Touch ID - работоспособность</li>
+          <li>Обе камеры + вспышка + фонарик</li>
+          <li>Оба динамика + оба микрофона (позвонить и записать голос)</li>
+          <li>Тачскрин: все зоны экрана реагируют, нет фантомных касаний</li>
+          <li>Wi-Fi, Bluetooth, сотовая связь, NFC (провести оплату)</li>
+          <li>Зарядка Lightning/USB-C: заряжается, определяется компьютером</li>
+          <li>Вибрация (Taptic Engine)</li>
+          <li>Датчики: приближения, освещенности, гироскоп, компас</li>
+          <li>Внешний осмотр: сколы, царапины, вмятины, следы вскрытия</li>
+          <li>Проверка на влагу (индикаторы в SIM-лотке)</li>
+        </ul>
+
+        <div class="highlight">
+          <p><strong>Совет:</strong> Сделай печатную версию этого чек-листа и заполняй при клиенте. Это повышает доверие - клиент видит что ты профессионал, а не перекуп.</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 6 -->
+  <div class="section" id="s6">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <span class="section-title">Реклама внутри сервиса и VK</span>
+      <span class="section-arrow">▾</span>
+    </div>
+    <div class="section-body">
+      <div class="section-content">
+
+        <h3>В самом сервисе</h3>
+        <div class="card">
+          <span class="card-label green">Точки касания с клиентом</span>
+          <ul>
+            <li><strong>Вывеска/баннер на входе</strong> - «Скупаем ваш iPhone - быстрый расчет за 5 минут»</li>
+            <li><strong>Настольная табличка</strong> на стойке приемки - «Хотите обновить iPhone? Сдайте старый нам!»</li>
+            <li><strong>Листовка в пакет с отремонтированным устройством</strong> - «Надумаете продать свой iPhone - обращайтесь первыми к нам»</li>
+            <li><strong>QR-код</strong> на визитке/листовке, ведущий на страницу скупки или Telegram-бот с оценкой</li>
+            <li><strong>Скрипт для мастера-приемщика</strong> - при выдаче устройства после ремонта проговаривать: «Кстати, если соберетесь менять iPhone - мы скупаем. Оценка бесплатно за 5 минут»</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="card-label blue">Трейд-ин как инструмент</span>
+          <p>Предлагай трейд-ин каждому клиенту, который пришел с разбитым аппаратом и ремонт дорогой:</p>
+          <div class="script-block">
+            <span class="role">Скрипт для мастера</span>
+            «Ремонт вашего iPhone 12 выйдет в 8 000 рублей. Но есть вариант: мы можем выкупить его у вас за 12 000 в текущем состоянии, и у нас есть проверенный iPhone 13 за 36 000 - с нашей гарантией 30 дней. Итого доплата 24 000 вместо ремонта старого аппарата. Интересно?»
+          </div>
+        </div>
+
+        <h3>ВКонтакте (группа iBig)</h3>
+        <div class="card">
+          <span class="card-label purple">Контент-план</span>
+          <ul>
+            <li><strong>Пост-анонс</strong> - «Теперь скупаем iPhone. Быстрая оценка, честная цена, расчет на месте»</li>
+            <li><strong>Еженедельный пост «В наличии»</strong> - фото + цена + состояние + гарантия. Формат карусели</li>
+            <li><strong>Кейсы</strong> - «Выкупили iPhone 14 Pro с разбитой задней крышкой за 35 000, восстановили, продали за 55 000» (без цены продажи, просто показать путь)</li>
+            <li><strong>Stories / Клипы</strong> - короткие видео диагностики, разбора, до/после</li>
+            <li><strong>Пост «Как правильно продать iPhone»</strong> - образовательный контент, в конце «Или просто принесите нам - оценим за 5 минут»</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="card-label yellow">Рассылки существующим клиентам</span>
+          <ul>
+            <li>Если есть база клиентов (Telegram/WhatsApp/VK) - разошли информацию о запуске скупки</li>
+            <li>При каждом завершении ремонта - сообщение: «Спасибо за обращение! Напоминаем, что мы также скупаем iPhone. Если надумаете - пишите»</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 7 -->
+  <div class="section" id="s7">
+    <div class="section-header">
+      <span class="section-num">07</span>
+      <span class="section-title">Юридические моменты</span>
+      <span class="section-arrow">▾</span>
+    </div>
+    <div class="section-body">
+      <div class="section-content">
+
+        <div class="card">
+          <span class="card-label red">Обязательно оформляй</span>
+          <ul>
+            <li><strong>Акт приема-передачи / договор купли-продажи</strong> при каждой скупке. Паспортные данные продавца, IMEI устройства, сумма, дата, подписи обеих сторон</li>
+            <li>Это защитит тебя, если аппарат окажется краденым - ты добросовестный покупатель</li>
+            <li>Храни акты минимум 3 года</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="card-label yellow">Гарантия на Б/У</span>
+          <ul>
+            <li>По ЗоЗПП ты обязан предоставить гарантию на товар, если продаешь как юрлицо/ИП</li>
+            <li>Оптимально - 30 дней. Достаточно для доверия, не слишком долго для рисков</li>
+            <li>В гарантию не включай: механические повреждения, попадание влаги, программные проблемы (джейлбрейк)</li>
+            <li>Выдавай гарантийный талон с печатью iBig</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="card-label blue">Налоги</span>
+          <ul>
+            <li>Если работаешь как ИП на УСН - скупка/продажа Б/У техники подпадает под основной вид деятельности (розничная торговля)</li>
+            <li>Проводи продажи через кассу (онлайн-касса обязательна при продаже товара физлицам)</li>
+            <li>Если объемы небольшие (до 10-15 штук в месяц) и ты ИП - УСН 6% от выручки или 15% от прибыли</li>
+          </ul>
+        </div>
+
+        <div class="highlight warn">
+          <p><strong>Красные флаги при скупке:</strong> Продавец торопит, не показывает паспорт, аппарат в режиме «пропал», следы вскрытия + история неизвестна, IMEI не совпадает с тем что на коробке, заблокирован iCloud. В любом из этих случаев - не бери.</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 8 -->
+  <div class="section" id="s8">
+    <div class="section-header">
+      <span class="section-num">08</span>
+      <span class="section-title">Предпродажная подготовка</span>
+      <span class="section-arrow">▾</span>
+    </div>
+    <div class="section-body">
+      <div class="section-content">
+
+        <div class="flow">
+          <div class="flow-step">Полный сброс</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step">Чистая iOS</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step">Чистка корпуса</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step">Новое стекло</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step">Фото для объявления</div>
+        </div>
+
+        <div class="card">
+          <span class="card-label green">Пошагово</span>
+          <ul>
+            <li>Полный сброс через DFU - чистая установка последней iOS</li>
+            <li>Физическая чистка: изопропиловый спирт, кисточка для разъемов, микрофибра для корпуса</li>
+            <li>Наклей новое защитное стекло (себестоимость 100-200 р., добавляет ценность)</li>
+            <li>Если корпус потертый - полировка пастой для мелких царапин</li>
+            <li>Фотосессия на чистом фоне при хорошем освещении</li>
+            <li>Если есть коробка - положи аппарат в коробку для фото (вид «как из магазина»)</li>
+          </ul>
+        </div>
+
+        <div class="highlight">
+          <p><strong>Финальная проверка перед публикацией:</strong> Прогони весь чек-лист из раздела 05 еще раз. Это твоя страховка от гарантийных возвратов.</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 9 -->
+  <div class="section" id="s9">
+    <div class="section-header">
+      <span class="section-num">09</span>
+      <span class="section-title">Дополнительные каналы продаж</span>
+      <span class="section-arrow">▾</span>
+    </div>
+    <div class="section-body">
+      <div class="section-content">
+
+        <div class="card">
+          <span class="card-label blue">Помимо Авито</span>
+          <ul>
+            <li><strong>Юла / Яндекс Объявления</strong> - дублируй все объявления, трафик бесплатный</li>
+            <li><strong>VK Маркет</strong> - раздел «Товары» в группе iBig. Бесплатно, видно подписчикам</li>
+            <li><strong>Telegram-канал</strong> - создай «iBig | Б/У iPhone в наличии», публикуй каждый новый аппарат. Подписчики из VK + QR в сервисе</li>
+            <li><strong>Витрина в сервисе</strong> - стеклянная витрина или стенд с аппаратами в продаже. Каждый клиент, пришедший на ремонт, видит ассортимент</li>
+            <li><strong>Яндекс Карты / 2ГИС</strong> - обнови описание сервиса: «Ремонт и продажа Б/У iPhone с гарантией»</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="card-label purple">Для масштабирования</span>
+          <ul>
+            <li><strong>Оптовые закупки</strong> - лоты на аукционах (meshok.net, торговые площадки), партии от ликвидаторов</li>
+            <li><strong>Барахолки мастеров</strong> - Telegram-чаты по ремонту, где мастера продают невостребованные аппараты</li>
+            <li><strong>Партнерства</strong> - договорись с салонами связи, скупками ноутбуков и т.д. - они направляют к тебе iPhone, ты к ним всё остальное</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 10 -->
+  <div class="section" id="s10">
+    <div class="section-header">
+      <span class="section-num">10</span>
+      <span class="section-title">Чек-лист запуска</span>
+      <span class="section-arrow">▾</span>
+    </div>
+    <div class="section-body">
+      <div class="section-content">
+
+        <p>Пошаговый план запуска направления. Кликай по пунктам чтобы отмечать выполненные.</p>
+
+        <h3>Неделя 1 - Подготовка</h3>
+        <ul class="checklist">
+          <li>Создать/настроить аккаунт Авито Pro</li>
+          <li>Подготовить шаблон акта приема-передачи (договор скупки)</li>
+          <li>Создать Google-таблицу учета (скупка/продажа/маржа)</li>
+          <li>Составить актуальную таблицу скупочных цен по моделям</li>
+          <li>Распечатать чек-лист приемки</li>
+          <li>Заказать баннер/табличку для сервиса</li>
+        </ul>
+
+        <h3>Неделя 2 - Запуск</h3>
+        <ul class="checklist">
+          <li>Разместить 3-5 объявлений «Куплю iPhone» на Авито</li>
+          <li>Настроить уведомления/парсер по ключевым моделям</li>
+          <li>Опубликовать анонс в VK-группе iBig</li>
+          <li>Обучить приемщика скрипту про скупку/трейд-ин</li>
+          <li>Подготовить листовки для вложения в пакеты с ремонтами</li>
+          <li>Скупить первые 2-3 аппарата</li>
+        </ul>
+
+        <h3>Неделя 3-4 - Масштабирование</h3>
+        <ul class="checklist">
+          <li>Выложить первые аппараты на продажу (Авито + VK + Telegram)</li>
+          <li>Проанализировать первые сделки - скорректировать цены</li>
+          <li>Подключить дополнительные площадки (Юла, Яндекс)</li>
+          <li>Создать Telegram-канал с ассортиментом</li>
+          <li>Обновить описание на Яндекс Картах / 2ГИС</li>
+          <li>Оценить результаты, поставить план на следующий месяц</li>
+        </ul>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  iBig - Кейс по запуску скупки Б/У iPhone | 2026
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // iOS Safari иногда ведет себя нестабильно с делегированными обработчиками на document.
+    // Поэтому вешаем "прямые" обработчики на элементы.
+    var lastActionAt = 0;
+    function dedupe() {
+      var now = Date.now();
+      if (now - lastActionAt < 500) return true;
+      lastActionAt = now;
+      return false;
+    }
+
+    function toggleSectionFromHeader(header, e) {
+      if (!header) return;
+      if (e && e.type === 'click' && dedupe()) return;
+      if (e && e.type === 'touchend' && dedupe()) return;
+      header.parentElement.classList.toggle('open');
+    }
+
+    function toggleChecklistItem(li, e) {
+      if (!li) return;
+      if (e && e.type === 'click' && dedupe()) return;
+      if (e && e.type === 'touchend' && dedupe()) return;
+      li.classList.toggle('done');
+    }
+
+    var headers = document.querySelectorAll('.section-header');
+    headers.forEach(function(header) {
+      header.setAttribute('role', 'button');
+      header.setAttribute('tabindex', '0');
+
+      header.addEventListener('click', function(e) {
+        toggleSectionFromHeader(header, e);
+      });
+      header.addEventListener('touchend', function(e) {
+        toggleSectionFromHeader(header, e);
+      }, { passive: true });
+      header.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleSectionFromHeader(header, e);
+        }
+      });
+    });
+
+    var checklistItems = document.querySelectorAll('.checklist li');
+    checklistItems.forEach(function(li) {
+      li.setAttribute('role', 'checkbox');
+      li.setAttribute('tabindex', '0');
+      li.setAttribute('aria-checked', li.classList.contains('done') ? 'true' : 'false');
+
+      function syncAria() {
+        li.setAttribute('aria-checked', li.classList.contains('done') ? 'true' : 'false');
+      }
+
+      li.addEventListener('click', function(e) {
+        toggleChecklistItem(li, e);
+        syncAria();
+      });
+      li.addEventListener('touchend', function(e) {
+        toggleChecklistItem(li, e);
+        syncAria();
+      }, { passive: true });
+      li.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleChecklistItem(li, e);
+          syncAria();
+        }
+      });
+    });
+  });
+</script>
+
+</body>
+</html>
